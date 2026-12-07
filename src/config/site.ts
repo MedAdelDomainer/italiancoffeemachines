@@ -15,7 +15,7 @@ export const SITE = {
   web3formsKey: 'e83f1f45-9128-4a4e-9025-76dbe29ef0c1',
 
   /** Cloudflare Web Analytics token (leave empty to disable). */
-  cloudflareAnalyticsToken: '',
+  cloudflareAnalyticsToken: '77776c73d78d413fa95276374a9fd7a6',
 
   /** Google Search Console HTML-tag verification code (content="..." value only). */
   googleSiteVerification: '',
