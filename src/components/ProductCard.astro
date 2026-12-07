@@ -1,0 +1,35 @@
+---
+import Photo from './Photo.astro';
+import { BUDGETS, type Product } from '../data/products';
+import { brandBySlug } from '../data/brands';
+import { categoryBySlug } from '../data/categories';
+
+interface Props { product: Product }
+const { product: p } = Astro.props;
+const brand = brandBySlug(p.brand);
+const cat = categoryBySlug(p.category);
+---
+<article class="pcard">
+  <a href={`/machines/${p.slug}/`} class="pcard-link">
+    <Photo name={p.photo} width={600} height={420} sizes="(max-width: 700px) 100vw, 360px" />
+    <div class="pcard-body">
+      <p class="pcard-meta">{brand?.name} <span aria-hidden="true">/</span> {cat?.short}</p>
+      <h3>{p.name}</h3>
+      <p class="pcard-sum">{p.summary}</p>
+      <p class="pcard-budget"><span>{BUDGETS[p.budget].label}</span> {BUDGETS[p.budget].range}</p>
+    </div>
+  </a>
+</article>
+<style>
+  .pcard { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .pcard-link { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
+  .pcard-link:hover h3 { color: var(--green); text-decoration: underline; text-decoration-thickness: 1px; }
+  .pcard :global(.photo) { border-radius: 0; }
+  .pcard-body { padding: 1.1rem 1.2rem 1.3rem; display: flex; flex-direction: column; flex: 1; }
+  .pcard-meta { font-size: var(--step--1); color: var(--ink-soft); margin-bottom: 0.3rem; }
+  .pcard-meta span { color: var(--chrome); }
+  .pcard h3 { font-family: var(--serif); font-weight: 500; font-size: 1.4rem; margin-bottom: 0.4rem; }
+  .pcard-sum { color: var(--ink-soft); font-size: 0.97rem; flex: 1; }
+  .pcard-budget { margin: 0; font-size: var(--step--1); color: var(--ink-soft); }
+  .pcard-budget span { display: inline-block; background: var(--brass-soft); color: #6b4c17; font-weight: 650; padding: 0.1rem 0.55rem; border-radius: 999px; margin-right: 0.35rem; }
+</style>

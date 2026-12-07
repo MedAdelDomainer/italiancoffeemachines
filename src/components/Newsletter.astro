@@ -1,0 +1,29 @@
+---
+import { SITE } from '../config/site';
+interface Props { source?: string }
+const { source = 'site' } = Astro.props;
+---
+<aside class="news" aria-labelledby="news-title">
+  <div>
+    <h2 id="news-title">The espresso notes</h2>
+    <p>One short email when we publish a new guide or a model worth knowing about. No spam, unsubscribe any time.</p>
+  </div>
+  <form class="news-form" action="https://api.web3forms.com/submit" method="POST">
+    <input type="hidden" name="access_key" value={SITE.web3formsKey} />
+    <input type="hidden" name="subject" value="Newsletter signup — italiancoffeemachines.com" />
+    <input type="hidden" name="source" value={source} />
+    <input type="hidden" name="redirect" value={`${SITE.url}/thank-you/`} />
+    <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" />
+    <label for={`news-email-${source}`} class="visually-hidden">Email address</label>
+    <input id={`news-email-${source}`} type="email" name="email" required placeholder="you@example.com" autocomplete="email" />
+    <button class="btn btn-brass" type="submit">Subscribe</button>
+  </form>
+</aside>
+<style>
+  .news { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; align-items: center; background: var(--green); color: var(--white); padding: 2.4rem; border-radius: var(--radius); }
+  .news h2 { color: var(--white); font-size: var(--step-2); }
+  .news p { color: #d6e4dd; margin: 0; }
+  .news-form { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .news-form input[type='email'] { flex: 1; min-width: 200px; font: inherit; padding: 0.75rem 1rem; border-radius: 999px; border: 0; }
+  @media (max-width: 760px) { .news { grid-template-columns: 1fr; padding: 1.8rem; } }
+</style>

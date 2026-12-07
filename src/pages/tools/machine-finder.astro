@@ -1,0 +1,141 @@
+---
+import Base from '../../layouts/Base.astro';
+import { PRODUCTS, BUDGETS } from '../../data/products';
+import { brandBySlug } from '../../data/brands';
+import { categoryBySlug } from '../../data/categories';
+import { PHOTOS, photoUrl } from '../../data/photos';
+
+const data = PRODUCTS.map((p) => ({
+  slug: p.slug,
+  name: p.name,
+  brand: brandBySlug(p.brand)?.name,
+  cat: p.category,
+  catName: categoryBySlug(p.category)?.short,
+  budget: p.budget,
+  budgetLabel: `${BUDGETS[p.budget].label}, ${BUDGETS[p.budget].range}`,
+  milk: p.milk,
+  grinder: p.grinder,
+  skill: p.skill,
+  summary: p.summary,
+  img: photoUrl(PHOTOS[p.photo].id, 480, 340),
+  alt: PHOTOS[p.photo].alt,
+}));
+
+const questions = [
+  { id: 'drink', q: 'What do you drink most?', options: [
+    { v: 'espresso', t: 'Espresso, short and strong' },
+    { v: 'milk', t: 'Cappuccino, latte, flat white' },
+    { v: 'both', t: 'A bit of both' },
+    { v: 'simple', t: 'Strong coffee, nothing fancy' },
+  ] },
+  { id: 'involve', q: 'How involved do you want to be?', options: [
+    { v: 'button', t: 'Press a button and walk away' },
+    { v: 'some', t: 'Happy to learn a little technique' },
+    { v: 'ritual', t: 'The ritual is the point' },
+  ] },
+  { id: 'volume', q: 'How many drinks a day in your home?', options: [
+    { v: 'low', t: 'One or two' },
+    { v: 'mid', t: 'Three to five' },
+    { v: 'high', t: 'Six or more' },
+  ] },
+  { id: 'budget', q: 'What is your budget for the machine?', options: (Object.keys(BUDGETS) as (keyof typeof BUDGETS)[]).map((k) => ({ v: k, t: `${BUDGETS[k].label} (${BUDGETS[k].range})` })) },
+  { id: 'space', q: 'How much counter space do you have?', options: [
+    { v: 'tight', t: 'Very little' },
+    { v: 'normal', t: 'A normal kitchen counter' },
+  ] },
+];
+const appLd = { '@type': 'WebApplication', name: 'Italian coffee machine finder', applicationCategory: 'LifestyleApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } };
+---
+<Base
+  title="Which Italian Coffee Machine Is Right for Me? Free Machine Finder"
+  description="Answer five quick questions about how you drink coffee, your budget and your space, and get a shortlist of Italian espresso machines that fit."
+  breadcrumbs={[{ name: 'Machine finder', href: '/tools/machine-finder/' }]}
+  jsonld={[appLd]}
+>
+  <section>
+    <div class="wrap finder">
+      <div class="f-intro">
+        <h1>Which Italian coffee machine is right for you?</h1>
+        <p class="lede">Five questions, under a minute. We will suggest the type of machine that fits and the models to look at first.</p>
+      </div>
+      <form id="finder" class="f-form">
+        {questions.map((q, i) => (
+          <fieldset>
+            <legend><span class="n">{i + 1}/{questions.length}</span> {q.q}</legend>
+            <div class="opts">
+              {q.options.map((o) => (
+                <label class="opt"><input type="radio" name={q.id} value={o.v} required /> <span>{o.t}</span></label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <button class="btn" type="submit">Show my shortlist</button>
+      </form>
+      <div id="result" class="result" hidden aria-live="polite"></div>
+    </div>
+  </section>
+  <script type="application/json" id="finder-data" set:html={JSON.stringify(data)}></script>
+  <script>
+    type P = { slug: string; name: string; brand: string; cat: string; catName: string; budget: string; budgetLabel: string; milk: string; grinder: boolean; skill: number; summary: string; img: string; alt: string };
+    const products: P[] = JSON.parse(document.getElementById('finder-data')!.textContent || '[]');
+    const order = ['entry', 'mid', 'premium', 'flagship'];
+    const form = document.getElementById('finder') as HTMLFormElement;
+    const out = document.getElementById('result') as HTMLDivElement;
+
+    function score(p: P, a: Record<string, string>) {
+      let s = 0;
+      const bi = order.indexOf(p.budget), ai = order.indexOf(a.budget);
+      if (bi === ai) s += 4; else if (bi < ai) s += 2 - (ai - bi) * 0.5; else s -= (bi - ai) * 4;
+      if (a.involve === 'button') s += p.cat === 'super-automatic' ? 6 : p.skill === 1 ? 1 : -3;
+      if (a.involve === 'some') s += p.skill === 2 ? 3 : p.skill === 1 ? 2 : 0;
+      if (a.involve === 'ritual') s += p.skill === 3 ? 4 : p.cat === 'manual-lever' ? 4 : p.cat === 'super-automatic' ? -4 : 1;
+      if (a.drink === 'milk') s += p.cat === 'prosumer' || p.cat === 'super-automatic' ? 3 : p.milk === 'none' ? -6 : 0;
+      if (a.drink === 'espresso') s += p.cat === 'semi-automatic' || p.cat === 'manual-lever' ? 2 : 0;
+      if (a.drink === 'simple') s += p.cat === 'stovetop-moka' ? 6 : p.cat === 'super-automatic' ? 2 : 0;
+      if (a.drink === 'both') s += p.milk !== 'none' ? 1 : -3;
+      if (a.volume === 'high') s += p.cat === 'prosumer' || p.cat === 'super-automatic' ? 3 : p.cat === 'manual-lever' ? -3 : 0;
+      if (a.volume === 'low') s += p.cat === 'semi-automatic' || p.cat === 'stovetop-moka' ? 1 : 0;
+      if (a.space === 'tight') s += ['delonghi-dedica', 'bialetti-moka-express', 'rocket-appartamento', 'la-pavoni-europiccola', 'lelit-mara-x'].includes(p.slug) ? 2 : p.cat === 'prosumer' ? -1 : 0;
+      return s;
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const a = Object.fromEntries(fd.entries()) as Record<string, string>;
+      const ranked = products.map((p) => ({ p, s: score(p, a) })).sort((x, y) => y.s - x.s).slice(0, 3);
+      const top = ranked[0].p;
+      out.innerHTML = `
+        <h2>Start with: ${top.catName} machines</h2>
+        <p>Based on your answers, these are the machines to look at first.</p>
+        <ol class="picks">${ranked.map(({ p }) => `
+          <li><a href="/machines/${p.slug}/"><img src="${p.img}" alt="${p.alt}" width="240" height="170" loading="lazy">
+          <span><strong>${p.name}</strong><em>${p.brand} — ${p.catName}</em><span>${p.summary}</span><span class="b">${p.budgetLabel}</span></span></a></li>`).join('')}
+        </ol>
+        <p><a class="btn btn-quiet" href="/home-espresso-machines/${top.cat}/">Read the ${top.catName} guide</a> <button class="btn btn-quiet" type="button" id="again">Change my answers</button></p>`;
+      out.hidden = false;
+      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('again')?.addEventListener('click', () => { form.scrollIntoView({ behavior: 'smooth' }); });
+    });
+  </script>
+</Base>
+<style>
+  .finder { max-width: 860px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 1.8rem; }
+  legend { font-family: var(--serif); font-size: var(--step-2); margin-bottom: 0.8rem; }
+  .n { font-family: var(--sans); font-size: var(--step--1); color: var(--brass); font-weight: 700; margin-right: 0.4rem; vertical-align: middle; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.6rem; }
+  .opt { display: flex; gap: 0.6rem; align-items: center; padding: 0.85rem 1rem; background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+  .opt:has(input:checked) { border-color: var(--green); background: var(--green-wash); }
+  .opt input { accent-color: var(--green); }
+  .result { margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--brass); }
+  .result :global(.picks) { list-style: none; padding: 0; display: grid; gap: 1rem; }
+  .result :global(.picks a) { display: grid; grid-template-columns: 240px 1fr; gap: 1.2rem; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; color: inherit; text-decoration: none; }
+  .result :global(.picks img) { width: 100%; height: 100%; object-fit: cover; background: #6b4a31; }
+  .result :global(.picks a > span) { display: flex; flex-direction: column; gap: 0.3rem; padding: 1rem 1rem 1rem 0; }
+  .result :global(.picks strong) { font-family: var(--serif); font-weight: 500; font-size: 1.4rem; }
+  .result :global(.picks em) { font-style: normal; color: var(--ink-soft); font-size: var(--step--1); }
+  .result :global(.picks .b) { font-size: var(--step--1); color: #6b4c17; font-weight: 650; }
+  .result :global(.btn) { margin: 0.3rem 0.4rem 0 0; }
+  @media (max-width: 640px) { .result :global(.picks a) { grid-template-columns: 1fr; } .result :global(.picks a > span) { padding: 0 1rem 1rem; } }
+</style>

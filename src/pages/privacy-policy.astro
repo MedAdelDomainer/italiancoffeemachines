@@ -1,0 +1,19 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE } from '../config/site';
+---
+<Page title="Privacy Policy" description="How Italian Coffee Machines collects, uses and protects personal data." path="/privacy-policy/" crumb="Privacy policy" h1="Privacy policy" updated="December 7, 2026">
+  <h2>What we collect</h2>
+  <p>We collect the information you choose to send us through our forms: your name, email address and message, and — for commercial quote requests — company details, country and project information. If you subscribe to our emails we store your email address.</p>
+  <h2>How we use it</h2>
+  <ul>
+    <li>To reply to your message or request.</li>
+    <li>For quote requests, to share your request with manufacturers or distributors relevant to it, when you have agreed to this on the form.</li>
+    <li>To send the emails you subscribed to. Every email includes a way to unsubscribe.</li>
+  </ul>
+  <p>We do not sell personal data.</p>
+  <h2>Service providers</h2>
+  <p>Our forms are processed by Web3Forms, which forwards submissions to our inbox. The site is hosted on GitHub Pages. We may use privacy-friendly analytics (Cloudflare Web Analytics) that do not use cookies to track you across sites. When you follow a link to a retailer, that retailer's own privacy policy and cookies apply.</p>
+  <h2>Your rights</h2>
+  <p>You can ask us to access, correct or delete your data at any time by writing to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+</Page>

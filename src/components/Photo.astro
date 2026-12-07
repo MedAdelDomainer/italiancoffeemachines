@@ -1,0 +1,35 @@
+---
+import { PHOTOS, photoUrl, type PhotoKey } from '../data/photos';
+
+interface Props {
+  name: PhotoKey;
+  width: number;
+  height: number;
+  eager?: boolean;
+  sizes?: string;
+  class?: string;
+}
+const { name, width, height, eager = false, sizes = '100vw', class: cls } = Astro.props;
+const p = PHOTOS[name];
+const ratio = height / width;
+const widths = [480, 800, 1200, 1600].filter((w) => w <= width * 2);
+const srcset = widths.map((w) => `${photoUrl(p.id, w, Math.round(w * ratio))} ${w}w`).join(', ');
+---
+<div class:list={['photo', cls]} style={`aspect-ratio:${width}/${height}`}>
+  <img
+    src={photoUrl(p.id, width, height)}
+    srcset={srcset}
+    sizes={sizes}
+    width={width}
+    height={height}
+    alt={p.alt}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+    onerror="this.style.opacity=0"
+  />
+</div>
+<style>
+  .photo { background: linear-gradient(135deg, #3b2a20, #6b4a31 55%, #a87a2e); overflow: hidden; border-radius: var(--radius); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; }
+</style>

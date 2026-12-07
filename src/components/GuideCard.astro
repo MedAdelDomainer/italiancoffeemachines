@@ -1,0 +1,20 @@
+---
+import Photo from './Photo.astro';
+import type { PhotoKey } from '../data/photos';
+interface Props { slug: string; title: string; description: string; photo: PhotoKey; readingTime?: number }
+const { slug, title, description, photo, readingTime } = Astro.props;
+---
+<article class="gcard">
+  <a href={`/guides/${slug}/`}>
+    <Photo name={photo} width={640} height={360} sizes="(max-width: 700px) 100vw, 380px" />
+    <h3>{title}</h3>
+    <p>{description}</p>
+    {readingTime && <p class="small muted">{readingTime} min read</p>}
+  </a>
+</article>
+<style>
+  .gcard a { color: inherit; text-decoration: none; display: block; }
+  .gcard h3 { font-family: var(--serif); font-weight: 500; font-size: 1.35rem; margin: 0.9rem 0 0.4rem; }
+  .gcard a:hover h3 { color: var(--green); text-decoration: underline; text-decoration-thickness: 1px; }
+  .gcard p { color: var(--ink-soft); margin-bottom: 0.3rem; font-size: 0.97rem; }
+</style>

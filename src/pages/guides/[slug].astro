@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import Faq from '../../components/Faq.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { PRODUCTS } from '../../data/products';
+import { PHOTOS, photoUrl, type PhotoKey } from '../../data/photos';
+import { SITE } from '../../config/site';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((g) => ({ params: { slug: g.id }, props: { g, all: guides } }));
+}
+const { g, all } = Astro.props as { g: CollectionEntry<'guides'>; all: CollectionEntry<'guides'>[] };
+const { Content, headings } = await render(g);
+const d = g.data;
+const photo = d.photo as PhotoKey;
+const image = photoUrl(PHOTOS[photo].id, 1200, 630);
+const products = d.products.map((s) => PRODUCTS.find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => Boolean(p));
+const more = all.filter((x) => x.id !== g.id).sort((a, b) => (a.data.section === d.section ? -1 : 1) - (b.data.section === d.section ? -1 : 1)).slice(0, 3);
+const toc = headings.filter((h) => h.depth === 2);
+const words = (g.body ?? '').split(/\s+/).length;
+const fmt = (s: string) => new Date(s).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+const articleLd = {
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  image,
+  datePublished: d.published,
+  dateModified: d.updated,
+  wordCount: words,
+  author: { '@type': 'Organization', name: `${SITE.name} editorial team`, url: `${SITE.url}/about/` },
+  publisher: { '@id': `${SITE.url}/#organization` },
+  mainEntityOfPage: `${SITE.url}/guides/${g.id}/`,
+};
+const ld: Record<string, unknown>[] = [articleLd];
+if (d.faq.length) ld.push({ '@type': 'FAQPage', mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+const crumbs = d.section === 'commercial'
+  ? [{ name: 'Commercial', href: '/commercial/' }, { name: d.title, href: `/guides/${g.id}/` }]
+  : [{ name: 'Guides', href: '/guides/' }, { name: d.title, href: `/guides/${g.id}/` }];
+---
+<Base title={d.seoTitle ?? d.title} description={d.description} image={image} type="article" breadcrumbs={crumbs} jsonld={ld} published={d.published} modified={d.updated}>
+  <article>
+    <header class="wrap ghead">
+      <h1>{d.title}</h1>
+      <p class="lede">{d.description}</p>
+      <p class="small muted">By the {SITE.name} editorial team. Updated {fmt(d.updated)}. {Math.max(3, Math.round(words / 230))} min read.</p>
+    </header>
+    <div class="wrap"><Photo name={photo} width={1180} height={520} eager sizes="(max-width: 1220px) 100vw, 1180px" /></div>
+    <div class="wrap gbody">
+      {toc.length > 2 && (
+        <nav class="toc" aria-label="In this guide">
+          <p>In this guide</p>
+          <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      )}
+      <div class="prose"><Content /></div>
+    </div>
+    {d.faq.length > 0 && <div class="wrap"><Faq items={d.faq} /></div>}
+  </article>
+
+  {products.length > 0 && (
+    <section>
+      <div class="wrap">
+        <h2>Machines mentioned in this guide</h2>
+        <div class="grid grid-3">{products.map((p) => <ProductCard product={p} />)}</div>
+      </div>
+    </section>
+  )}
+  {d.section === 'commercial' && (
+    <section>
+      <div class="wrap cta">
+        <div>
+          <h2>Equipping a café, restaurant or office?</h2>
+          <p>Tell us about your project and we will help you shortlist machines and connect you with Italian manufacturers and distributors.</p>
+        </div>
+        <a class="btn btn-brass" href="/commercial/request-a-quote/">Request a quote</a>
+      </div>
+    </section>
+  )}
+  <section>
+    <div class="wrap">
+      <h2>Keep reading</h2>
+      <div class="grid grid-3">{more.map((m) => <GuideCard slug={m.id} title={m.data.title} description={m.data.description} photo={m.data.photo as PhotoKey} />)}</div>
+    </div>
+  </section>
+  <section><div class="wrap"><Newsletter source={g.id} /></div></section>
+</Base>
+<style>
+  .ghead { padding-top: 2.5rem; max-width: 900px; margin-left: max(1.25rem, calc((100% - var(--wrap)) / 2)); }
+  .ghead h1 { font-size: var(--step-5); line-height: 1.05; }
+  .gbody { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 3.5rem; padding-top: 2.5rem; align-items: start; }
+  .toc { position: sticky; top: 90px; font-size: var(--step--1); }
+  .toc p { font-weight: 700; margin-bottom: 0.5rem; }
+  .toc ol { padding-left: 1.1rem; margin: 0; display: grid; gap: 0.45rem; }
+  .toc a { color: var(--ink-soft); text-decoration: none; }
+  .toc a:hover { color: var(--green); text-decoration: underline; }
+  .gbody .prose { font-size: 1.1rem; }
+  .cta { display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; background: var(--brass-soft); padding: 2rem 2.4rem; border-radius: var(--radius); }
+  .cta h2 { font-size: var(--step-2); }
+  .cta p { margin: 0; max-width: 60ch; }
+  @media (max-width: 900px) { .gbody { grid-template-columns: 1fr; } .toc { position: static; } }
+</style>

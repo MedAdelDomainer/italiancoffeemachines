@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Faq from '../../components/Faq.astro';
+import { CATEGORIES } from '../../data/categories';
+import { PRODUCTS, productsByCategory } from '../../data/products';
+import { SITE } from '../../config/site';
+
+const faq = [
+  { q: 'How much should I spend on a home espresso machine?', a: 'A capable entry-level semi-automatic costs a few hundred dollars, but remember to budget for a good grinder too. Prosumer machines that brew and steam at once typically start around $1,500, and dual-boiler machines with advanced controls go well beyond that.' },
+  { q: 'Single boiler, heat exchanger or dual boiler — which do I need?', a: 'If you mostly drink espresso, a single boiler is enough. If you make milk drinks daily for more than one person, a heat exchanger or dual boiler lets you brew and steam at the same time. Our machine types guide explains the differences in detail.' },
+  { q: 'Is a bean-to-cup machine worth it?', a: 'If convenience matters more than control, yes. Bean-to-cup machines grind and brew at the push of a button. You give up some fine-tuning and accept regular cleaning cycles in exchange.' },
+];
+const itemList = {
+  '@type': 'ItemList',
+  name: 'Italian home espresso machines',
+  itemListElement: PRODUCTS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/machines/${p.slug}/`, name: p.name })),
+};
+const faqLd = { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<Base
+  title="Italian Home Espresso Machines: Types, Brands & Models Compared"
+  description="Choose an Italian espresso machine for your home: semi-automatic, prosumer E61, bean-to-cup, lever or moka pot. Models from Gaggia, Rancilio, Rocket, Lelit, La Marzocco and De’Longhi."
+  breadcrumbs={[{ name: 'Home espresso machines', href: '/home-espresso-machines/' }]}
+  jsonld={[itemList, faqLd]}
+>
+  <section class="intro">
+    <div class="wrap intro-grid">
+      <div>
+        <h1>Italian espresso machines for your home</h1>
+        <p class="lede">Five ways to make Italian coffee at home, from a stovetop moka pot to a dual-boiler machine. Start with the kind of machine, then narrow down the model.</p>
+        <p><a class="btn" href="/tools/machine-finder/">Use the machine finder</a> <a class="btn btn-quiet" href="/compare/">Compare all machines</a></p>
+      </div>
+      <Photo name="counterMachine" width={640} height={460} eager sizes="(max-width: 900px) 100vw, 40vw" />
+    </div>
+  </section>
+
+  {CATEGORIES.map((c) => {
+    const items = productsByCategory(c.slug);
+    return (
+      <section class="cat">
+        <div class="wrap">
+          <div class="cat-head">
+            <div>
+              <h2><a href={`/home-espresso-machines/${c.slug}/`}>{c.name}</a></h2>
+              <p class="measure muted">{c.intro[0]}</p>
+            </div>
+            <a class="btn btn-quiet" href={`/home-espresso-machines/${c.slug}/`}>See the {c.short.toLowerCase()} guide</a>
+          </div>
+          <div class="grid grid-3">{items.map((p) => <ProductCard product={p} />)}</div>
+        </div>
+      </section>
+    );
+  })}
+
+  <div class="wrap"><Faq items={faq} /></div>
+</Base>
+<style>
+  .intro-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: center; }
+  .intro .btn { margin: 0.3rem 0.4rem 0.3rem 0; }
+  .cat { padding-top: 3rem !important; }
+  .cat-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .cat-head h2 { font-size: var(--step-2); }
+  .cat-head h2 a { color: var(--ink); text-decoration: none; }
+  .cat-head h2 a:hover { color: var(--green); text-decoration: underline; }
+  .cat-head p { margin: 0; }
+  @media (max-width: 900px) { .intro-grid { grid-template-columns: 1fr; } }
+</style>

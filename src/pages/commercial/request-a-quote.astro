@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+---
+<Base
+  title="Request a Quote for Commercial Italian Espresso Machines"
+  description="Free, no-obligation help choosing and sourcing commercial Italian espresso machines and grinders for cafés, restaurants, hotels, offices and importers."
+  breadcrumbs={[{ name: 'Commercial', href: '/commercial/' }, { name: 'Request a quote', href: '/commercial/request-a-quote/' }]}
+>
+  <section>
+    <div class="wrap qgrid">
+      <div class="side">
+        <h1>Request a quote</h1>
+        <p class="lede">Tell us what you are planning. We will reply with a shortlist of suitable Italian machines and put you in touch with the right manufacturer or distributor.</p>
+        <ul>
+          <li>Free and without obligation</li>
+          <li>We only share your details with suppliers relevant to your request</li>
+          <li>Help for single cafés, multi-site groups and importers</li>
+        </ul>
+      </div>
+      <div class="panel"><QuoteForm source="quote-page" /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .qgrid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 3rem; align-items: start; }
+  .side ul { padding-left: 1.2rem; }
+  .side li { margin-bottom: 0.5rem; }
+  .panel { background: var(--white); border: 1px solid var(--line); border-top: 4px solid var(--brass); border-radius: var(--radius); padding: 2rem; }
+  @media (max-width: 900px) { .qgrid { grid-template-columns: 1fr; } .panel { padding: 1.3rem; } }
+</style>

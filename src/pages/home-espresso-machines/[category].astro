@@ -1,0 +1,108 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { CATEGORIES, type Category } from '../../data/categories';
+import { productsByCategory, BUDGETS } from '../../data/products';
+import { brandBySlug } from '../../data/brands';
+import { SITE } from '../../config/site';
+import { getEntry } from 'astro:content';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((c) => ({ params: { category: c.slug }, props: { cat: c } }));
+}
+const { cat } = Astro.props as { cat: Category };
+const items = productsByCategory(cat.slug);
+const guide = cat.guide ? await getEntry('guides', cat.guide) : undefined;
+const others = CATEGORIES.filter((c) => c.slug !== cat.slug);
+
+const itemList = {
+  '@type': 'ItemList',
+  name: cat.name,
+  itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/machines/${p.slug}/`, name: p.name })),
+};
+---
+<Base
+  title={cat.title}
+  description={cat.description}
+  image={undefined}
+  breadcrumbs={[{ name: 'Home espresso machines', href: '/home-espresso-machines/' }, { name: cat.short, href: `/home-espresso-machines/${cat.slug}/` }]}
+  jsonld={[itemList]}
+>
+  <section>
+    <div class="wrap top">
+      <div>
+        <h1>{cat.name}</h1>
+        {cat.intro.map((p, i) => <p class={i === 0 ? 'lede' : ''}>{p}</p>)}
+      </div>
+      <Photo name={cat.photo} width={620} height={460} eager sizes="(max-width: 900px) 100vw, 40vw" />
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap fit">
+      <div class="fit-box good">
+        <h2>A good fit if</h2>
+        <ul>{cat.goodFor.map((g) => <li>{g}</li>)}</ul>
+      </div>
+      <div class="fit-box">
+        <h2>Think twice if</h2>
+        <ul>{cat.thinkTwice.map((g) => <li>{g}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Models we cover</h2>
+      <div class="table-scroll">
+        <table class="mini">
+          <thead><tr><th>Machine</th><th>Brand</th><th>Budget</th><th>Best for</th></tr></thead>
+          <tbody>
+            {items.map((p) => (
+              <tr>
+                <td><a href={`/machines/${p.slug}/`}>{p.name}</a></td>
+                <td>{brandBySlug(p.brand)?.name}</td>
+                <td>{BUDGETS[p.budget].label} ({BUDGETS[p.budget].range})</td>
+                <td>{p.idealFor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="grid grid-3" style="margin-top:2rem">{items.map((p) => <ProductCard product={p} />)}</div>
+      {guide && (
+        <p class="guide-link">Want to understand the details first? Read <a href={`/guides/${guide.id}/`}>{guide.data.title}</a>.</p>
+      )}
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Other kinds of machine</h2>
+      <ul class="others">
+        {others.map((o) => <li><a href={`/home-espresso-machines/${o.slug}/`}>{o.name}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section><div class="wrap"><Newsletter source={cat.slug} /></div></section>
+</Base>
+<style>
+  .top { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: center; }
+  .fit { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .fit-box { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem 1.7rem; }
+  .fit-box.good { border-top: 4px solid var(--green); }
+  .fit-box:not(.good) { border-top: 4px solid var(--brass); }
+  .fit-box h2 { font-size: var(--step-1); font-family: var(--sans); font-weight: 700; }
+  .fit-box ul { margin: 0; padding-left: 1.2rem; }
+  .mini { width: 100%; border-collapse: collapse; background: var(--white); font-size: var(--step--1); }
+  .mini th, .mini td { text-align: left; padding: 0.7rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .mini th { background: var(--green-wash); }
+  .guide-link { margin-top: 2rem; font-size: var(--step-1); font-family: var(--serif); font-style: italic; }
+  .others { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .others a { display: inline-block; padding: 0.55rem 1rem; border: 1.5px solid var(--line); border-radius: 999px; background: var(--white); text-decoration: none; color: var(--ink); }
+  .others a:hover { border-color: var(--green); }
+  @media (max-width: 900px) { .top, .fit { grid-template-columns: 1fr; } }
+</style>

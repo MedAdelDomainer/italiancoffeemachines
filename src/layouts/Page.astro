@@ -1,0 +1,17 @@
+---
+import Base from './Base.astro';
+interface Props { title: string; description: string; path: string; crumb: string; h1: string; lede?: string; noindex?: boolean; updated?: string }
+const p = Astro.props;
+---
+<Base title={p.title} description={p.description} breadcrumbs={p.noindex ? [] : [{ name: p.crumb, href: p.path }]} noindex={p.noindex}>
+  <section>
+    <div class="wrap">
+      <div class="prose">
+        <h1>{p.h1}</h1>
+        {p.lede && <p class="lede">{p.lede}</p>}
+        {p.updated && <p class="small muted">Last updated {p.updated}</p>}
+        <slot />
+      </div>
+    </div>
+  </section>
+</Base>

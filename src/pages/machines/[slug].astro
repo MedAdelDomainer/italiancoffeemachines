@@ -1,0 +1,126 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { PRODUCTS, BUDGETS, type Product } from '../../data/products';
+import { brandBySlug } from '../../data/brands';
+import { categoryBySlug } from '../../data/categories';
+import { PHOTOS, photoUrl } from '../../data/photos';
+import { buyLinks, hasAffiliateLinks } from '../../lib/links';
+import { SITE } from '../../config/site';
+
+export function getStaticPaths() {
+  return PRODUCTS.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Product };
+const brand = brandBySlug(p.brand)!;
+const cat = categoryBySlug(p.category)!;
+const links = buyLinks(p);
+const affiliate = hasAffiliateLinks(p);
+const related = PRODUCTS.filter((x) => x.slug !== p.slug && (x.category === p.category || x.brand === p.brand)).slice(0, 3);
+const skill = ['', 'Easy to use', 'Some practice needed', 'For experienced users'][p.skill];
+const image = photoUrl(PHOTOS[p.photo].id, 1200, 630);
+
+const productLd = {
+  '@type': 'Product',
+  name: p.name,
+  description: p.summary,
+  image,
+  brand: { '@type': 'Brand', name: brand.name },
+  category: cat.name,
+  url: `${SITE.url}/machines/${p.slug}/`,
+};
+const title = `${p.name}: Overview, Pros & Cons, Who It's For`;
+---
+<Base
+  title={title}
+  description={`${p.name} by ${brand.name}: ${p.summary} Key specs, strengths, weaknesses and the type of buyer it suits.`}
+  image={image}
+  breadcrumbs={[
+    { name: 'Home espresso machines', href: '/home-espresso-machines/' },
+    { name: cat.short, href: `/home-espresso-machines/${cat.slug}/` },
+    { name: p.name, href: `/machines/${p.slug}/` },
+  ]}
+  jsonld={[productLd]}
+  modified={p.updated}
+>
+  <section>
+    <div class="wrap top">
+      <Photo name={p.photo} width={720} height={560} eager sizes="(max-width: 900px) 100vw, 50vw" />
+      <div class="buy">
+        <p class="meta"><a href={`/brands/${brand.slug}/`}>{brand.name}</a> <span aria-hidden="true">/</span> <a href={`/home-espresso-machines/${cat.slug}/`}>{cat.short}</a></p>
+        <h1>{p.name}</h1>
+        <p class="lede">{p.summary}</p>
+        <dl class="facts">
+          <div><dt>Budget</dt><dd>{BUDGETS[p.budget].label}, {BUDGETS[p.budget].range}</dd></div>
+          <div><dt>Made in</dt><dd>{p.madeIn}</dd></div>
+          <div><dt>Milk</dt><dd>{p.milk === 'none' ? 'No milk system' : p.milk === 'manual' ? 'Manual steam wand' : p.milk === 'automatic' ? 'Automatic milk system' : 'Manual or automatic, by version'}</dd></div>
+          <div><dt>Grinder</dt><dd>{p.grinder ? 'Built in' : 'Buy separately'}</dd></div>
+          <div><dt>Ease of use</dt><dd>{skill}</dd></div>
+        </dl>
+        <div class="links">
+          {links.map((l) => (
+            <a class:list={['btn', { 'btn-quiet': !l.primary }]} href={l.href} target="_blank" rel={l.affiliate ? 'sponsored nofollow noopener' : 'noopener'}>{l.label}</a>
+          ))}
+        </div>
+        <p class="small muted">{affiliate ? 'We may earn a commission if you buy through these links. Prices and availability are shown on the retailer’s site and change often.' : 'Prices change often — check the retailer or the manufacturer for current pricing and availability.'} <a href="/affiliate-disclosure/">Disclosure</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap body">
+      <article class="prose">
+        <h2>Overview</h2>
+        {p.overview.map((o) => <p>{o}</p>)}
+
+        <h2>Key specifications</h2>
+        <table>
+          <tbody>{p.specs.map((s) => <tr><th scope="row">{s.label}</th><td>{s.value}</td></tr>)}</tbody>
+        </table>
+        <p class="small muted">Specifications summarised from manufacturer information. Models are updated over time — check the official product page for the exact version sold in your country.</p>
+
+        <h2>Who it is for</h2>
+        <p>{p.idealFor}</p>
+      </article>
+      <aside class="pc">
+        <div class="pc-box good">
+          <h2>Strengths</h2>
+          <ul>{p.pros.map((x) => <li>{x}</li>)}</ul>
+        </div>
+        <div class="pc-box">
+          <h2>Limitations</h2>
+          <ul>{p.cons.map((x) => <li>{x}</li>)}</ul>
+        </div>
+        <p class="small muted">Last reviewed {new Date(p.updated).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}. <a href="/editorial-policy/">How we research</a>.</p>
+      </aside>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section>
+      <div class="wrap">
+        <h2>Also consider</h2>
+        <div class="grid grid-3">{related.map((r) => <ProductCard product={r} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+<style>
+  .top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: start; }
+  .meta { font-size: var(--step--1); color: var(--ink-soft); margin-bottom: 0.4rem; }
+  .meta a { color: var(--ink-soft); }
+  .buy h1 { font-size: var(--step-4); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 1.5rem; margin: 1.5rem 0; padding: 1.2rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .facts dt { font-size: var(--step--1); color: var(--ink-soft); }
+  .facts dd { margin: 0; font-weight: 600; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.8rem; }
+  .body { display: grid; grid-template-columns: 1.6fr 1fr; gap: 3rem; align-items: start; }
+  .prose table th { width: 38%; }
+  .pc { display: grid; gap: 1rem; position: sticky; top: 90px; }
+  .pc-box { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.5rem; border-top: 4px solid var(--brass); }
+  .pc-box.good { border-top-color: var(--green); }
+  .pc-box h2 { font-size: var(--step-1); font-family: var(--sans); font-weight: 700; }
+  .pc-box ul { margin: 0; padding-left: 1.2rem; }
+  @media (max-width: 900px) { .top, .body { grid-template-columns: 1fr; } .pc { position: static; } }
+</style>

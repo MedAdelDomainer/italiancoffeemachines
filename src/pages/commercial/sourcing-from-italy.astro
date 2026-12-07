@@ -1,0 +1,56 @@
+---
+import CommercialPage from '../../components/CommercialPage.astro';
+const blocks = [
+  {
+    h: 'Why buy directly from Italian manufacturers',
+    p: [
+      "Italy remains the reference for professional espresso equipment, and coffee culture keeps growing across North Africa, the Middle East and sub-Saharan Africa. For importers, distributors, hotel groups and café chains, working with the manufacturer's export team can mean better pricing on volume, official warranty coverage, training and access to spare parts.",
+    ],
+  },
+  {
+    h: 'Who this service is for',
+    list: [
+      'Importers and distributors looking to add an Italian espresso machine brand.',
+      'Café chains, hotel groups and caterers equipping several sites.',
+      'Coffee roasters who place machines with their customers.',
+      'Italian manufacturers looking for distribution partners in new markets — <a href="/partners/">see partnerships</a>.',
+    ],
+  },
+  {
+    h: 'How we help',
+    list: [
+      '<strong>Understanding your need</strong> — market, volumes, price positioning, after-sales capacity.',
+      '<strong>Identifying suitable manufacturers</strong> — machines, grinders and accessories that fit your market.',
+      '<strong>Introductions</strong> — to the right export contact, with your project already explained.',
+      '<strong>Follow-up</strong> — language support in English, French and Arabic during first contacts.',
+    ],
+  },
+  {
+    h: 'What to prepare before contacting a manufacturer',
+    list: [
+      'Your company profile and the markets you cover.',
+      'Expected annual volumes and the segments you sell to (cafés, hotels, offices).',
+      'Your technical service capability, or a plan to build it — manufacturers care about after-sales.',
+      'Local electrical standards and certification requirements for your country.',
+    ],
+  },
+];
+const faq = [
+  { q: 'Do Italian manufacturers sell directly to importers outside Europe?', a: 'Many do, through export departments or regional distributors. Some prefer exclusive distributors per country. Part of our work is finding which manufacturers are open to new partners in your market.' },
+  { q: 'Do you sell the machines yourselves?', a: 'No. We are an independent information and introduction service. Contracts, pricing and delivery are agreed directly between you and the manufacturer or distributor.' },
+  { q: 'Which countries do you work with?', a: 'Anywhere, with a particular focus on North Africa, the Middle East and Africa, where we can also correspond in French and Arabic.' },
+];
+---
+<CommercialPage
+  seoTitle="Source Italian Espresso Machines from Italy: Importers & Distributors"
+  description="Import Italian commercial espresso machines: we help importers, distributors, hotel groups and café chains in Africa, the Middle East and beyond reach Italian manufacturers."
+  path="/commercial/sourcing-from-italy/"
+  crumb="Sourcing from Italy"
+  h1="Sourcing espresso machines from Italy"
+  lede="For importers, distributors and multi-site operators: we help you find the right Italian manufacturers and open the conversation with their export teams."
+  photo="baristaFront"
+  blocks={blocks}
+  faq={faq}
+  source="sourcing"
+  formTitle="Tell us about your market"
+/>

@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import { PRODUCTS, BUDGETS } from '../data/products';
+import { brandBySlug } from '../data/brands';
+import { categoryBySlug } from '../data/categories';
+const order = ['entry', 'mid', 'premium', 'flagship'];
+const rows = [...PRODUCTS].sort((a, b) => order.indexOf(a.budget) - order.indexOf(b.budget));
+---
+<Base
+  title="Compare Italian Espresso Machines Side by Side"
+  description="Side-by-side comparison of Italian espresso machines: type, budget, milk system, grinder, ease of use and where each machine is made."
+  breadcrumbs={[{ name: 'Compare machines', href: '/compare/' }]}
+>
+  <section>
+    <div class="wrap">
+      <h1>Compare Italian espresso machines</h1>
+      <p class="lede measure">Every machine we cover in one table. Use the filters to narrow the list, then open a machine for the full overview.</p>
+      <div class="filters" role="group" aria-label="Filter by type">
+        <button class="chip" data-filter="all" aria-pressed="true">All</button>
+        {[...new Set(PRODUCTS.map((p) => p.category))].map((c) => (
+          <button class="chip" data-filter={c} aria-pressed="false">{categoryBySlug(c)?.short}</button>
+        ))}
+      </div>
+      <div class="table-scroll">
+        <table class="cmp">
+          <thead>
+            <tr><th>Machine</th><th>Type</th><th>Budget</th><th>Milk</th><th>Grinder</th><th>Ease of use</th><th>Made in</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((p) => (
+              <tr data-cat={p.category}>
+                <td><a href={`/machines/${p.slug}/`}>{p.name}</a><span class="small muted"> {brandBySlug(p.brand)?.name}</span></td>
+                <td>{categoryBySlug(p.category)?.short}</td>
+                <td>{BUDGETS[p.budget].label}<br /><span class="small muted">{BUDGETS[p.budget].range}</span></td>
+                <td>{p.milk === 'none' ? '—' : p.milk === 'manual' ? 'Steam wand' : p.milk === 'automatic' ? 'Automatic' : 'Wand or automatic'}</td>
+                <td>{p.grinder ? 'Built in' : 'Separate'}</td>
+                <td>{'●'.repeat(4 - p.skill)}{'○'.repeat(p.skill - 1)} <span class="visually-hidden">{['', 'easy', 'moderate', 'demanding'][p.skill]}</span></td>
+                <td>{p.madeIn}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Ease of use: three dots means easiest. Budget bands are approximate — retailers set current prices.</p>
+    </div>
+  </section>
+  <script>
+    const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+    const rows = document.querySelectorAll<HTMLTableRowElement>('.cmp tbody tr');
+    chips.forEach((c) =>
+      c.addEventListener('click', () => {
+        chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+        const f = c.dataset.filter;
+        rows.forEach((r) => (r.hidden = f !== 'all' && r.dataset.cat !== f));
+      })
+    );
+  </script>
+</Base>
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0; }
+  .chip { font: 600 var(--step--1) var(--sans); padding: 0.5rem 1rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--white); cursor: pointer; color: var(--ink); }
+  .chip[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: var(--white); }
+  .cmp { width: 100%; border-collapse: collapse; background: var(--white); min-width: 760px; }
+  .cmp th, .cmp td { text-align: left; padding: 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.95rem; }
+  .cmp th { background: var(--green-wash); position: sticky; top: 0; }
+  .cmp td:first-child a { font-weight: 650; display: block; }
+  .cmp td:nth-child(6) { color: var(--brass); letter-spacing: 0.1em; }
+</style>

@@ -1,0 +1,11 @@
+---
+import Page from '../layouts/Page.astro';
+import { PHOTOS } from '../data/photos';
+const list = Object.values(PHOTOS);
+---
+<Page title="Photo Credits" description="Credits for the photographs used on Italian Coffee Machines." path="/photo-credits/" crumb="Photo credits" h1="Photo credits" lede="The photographs on this site come from Unsplash and are used under the Unsplash License. Thank you to the photographers.">
+  <ul>
+    {list.map((p) => <li>{p.alt} — <a href={p.page} rel="noopener" target="_blank">{p.author} on Unsplash</a></li>)}
+  </ul>
+  <p class="small muted">Photos illustrate coffee and espresso equipment in general; they do not necessarily show the specific machine discussed on each page.</p>
+</Page>

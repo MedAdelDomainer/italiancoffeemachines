@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { getCollection } from 'astro:content';
+import type { PhotoKey } from '../../data/photos';
+
+const all = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+const minutes = (body = '') => Math.max(3, Math.round(body.split(/\s+/).length / 230));
+const home = all.filter((g) => g.data.section === 'home');
+const biz = all.filter((g) => g.data.section === 'commercial');
+---
+<Base
+  title="Italian Espresso Guides: Machines, Brands, Brewing & Maintenance"
+  description="Practical guides to Italian espresso machines and coffee: how to choose a machine, machine types, moka pot vs espresso, making espresso at home, drinks, maintenance and commercial buying."
+  breadcrumbs={[{ name: 'Guides', href: '/guides/' }]}
+>
+  <section>
+    <div class="wrap">
+      <h1>Guides</h1>
+      <p class="lede measure">Everything you need to choose, use and look after an Italian coffee machine — written in plain language, without the jargon.</p>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <h2>For your home</h2>
+      <div class="grid grid-3">
+        {home.map((g) => <GuideCard slug={g.id} title={g.data.title} description={g.data.description} photo={g.data.photo as PhotoKey} readingTime={minutes(g.body)} />)}
+      </div>
+    </div>
+  </section>
+  {biz.length > 0 && (
+    <section>
+      <div class="wrap">
+        <h2>For your business</h2>
+        <div class="grid grid-3">
+          {biz.map((g) => <GuideCard slug={g.id} title={g.data.title} description={g.data.description} photo={g.data.photo as PhotoKey} readingTime={minutes(g.body)} />)}
+        </div>
+      </div>
+    </section>
+  )}
+  <section><div class="wrap"><Newsletter source="guides" /></div></section>
+</Base>

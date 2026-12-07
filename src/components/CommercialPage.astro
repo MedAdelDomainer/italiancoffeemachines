@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from './Photo.astro';
+import Faq from './Faq.astro';
+import QuoteForm from './QuoteForm.astro';
+import type { PhotoKey } from '../data/photos';
+
+interface Block { h: string; p?: string[]; list?: string[] }
+interface Props {
+  seoTitle: string;
+  description: string;
+  path: string;
+  crumb: string;
+  h1: string;
+  lede: string;
+  photo: PhotoKey;
+  blocks: Block[];
+  faq: { q: string; a: string }[];
+  source: string;
+  formTitle?: string;
+}
+const p = Astro.props;
+const ld = { '@type': 'FAQPage', mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<Base title={p.seoTitle} description={p.description} breadcrumbs={[{ name: 'Commercial', href: '/commercial/' }, { name: p.crumb, href: p.path }]} jsonld={[ld]}>
+  <section>
+    <div class="wrap top">
+      <div>
+        <h1>{p.h1}</h1>
+        <p class="lede">{p.lede}</p>
+        <a class="btn btn-brass" href="#quote">Request a quote</a>
+      </div>
+      <Photo name={p.photo} width={620} height={460} eager sizes="(max-width: 900px) 100vw, 42vw" />
+    </div>
+  </section>
+  <section>
+    <div class="wrap prose">
+      {p.blocks.map((b) => (
+        <>
+          <h2>{b.h}</h2>
+          {b.p?.map((t) => <p set:html={t} />)}
+          {b.list && <ul>{b.list.map((l) => <li set:html={l} />)}</ul>}
+        </>
+      ))}
+    </div>
+  </section>
+  <div class="wrap"><Faq items={p.faq} /></div>
+  <section id="quote">
+    <div class="wrap panel">
+      <h2>{p.formTitle ?? 'Tell us about your project'}</h2>
+      <QuoteForm source={p.source} />
+    </div>
+  </section>
+</Base>
+<style>
+  .top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; }
+  .top h1 { font-size: var(--step-5); line-height: 1.05; }
+  .panel { background: var(--white); border: 1px solid var(--line); border-top: 4px solid var(--brass); border-radius: var(--radius); padding: 2rem; max-width: 900px; }
+  .panel h2 { font-size: var(--step-2); }
+  @media (max-width: 900px) { .top { grid-template-columns: 1fr; } .panel { padding: 1.3rem; } }
+</style>

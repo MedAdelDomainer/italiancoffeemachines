@@ -1,0 +1,84 @@
+---
+import { SITE } from '../config/site';
+interface Props { source?: string; compact?: boolean }
+const { source = 'quote-page', compact = false } = Astro.props;
+---
+<form class="form quote" action="https://api.web3forms.com/submit" method="POST">
+  <input type="hidden" name="access_key" value={SITE.web3formsKey} />
+  <input type="hidden" name="subject" value="Commercial quote request — italiancoffeemachines.com" />
+  <input type="hidden" name="from_name" value="ItalianCoffeeMachines.com" />
+  <input type="hidden" name="source" value={source} />
+  <input type="hidden" name="redirect" value={`${SITE.url}/thank-you/`} />
+  <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" />
+
+  <div class="row">
+    <label>Your name<input name="name" required autocomplete="name" /></label>
+    <label>Company<input name="company" required autocomplete="organization" /></label>
+  </div>
+  <div class="row">
+    <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+    <label>Phone or WhatsApp <span class="hint">(optional)</span><input name="phone" autocomplete="tel" /></label>
+  </div>
+  <div class="row">
+    <label>Country<input name="country" required autocomplete="country-name" /></label>
+    <label>Type of business
+      <select name="business_type" required>
+        <option value="">Choose one</option>
+        <option>Café or coffee shop</option>
+        <option>Restaurant or bar</option>
+        <option>Hotel or hospitality group</option>
+        <option>Office or workplace</option>
+        <option>Bakery, kiosk or food truck</option>
+        <option>Importer, distributor or reseller</option>
+        <option>Other</option>
+      </select>
+    </label>
+  </div>
+  {!compact && (
+    <div class="row">
+      <label>Project
+        <select name="project">
+          <option>New opening</option>
+          <option>Replacing a machine</option>
+          <option>Adding a location</option>
+          <option>Importing or distributing machines</option>
+        </select>
+      </label>
+      <label>Drinks per day (estimate)
+        <select name="volume">
+          <option>Under 100</option>
+          <option>100–300</option>
+          <option>300–600</option>
+          <option>More than 600</option>
+          <option>Not sure yet</option>
+        </select>
+      </label>
+    </div>
+  )}
+  {!compact && (
+    <div class="row">
+      <label>Budget for equipment (USD)
+        <select name="budget">
+          <option>Not sure yet</option>
+          <option>Under $5,000</option>
+          <option>$5,000–$15,000</option>
+          <option>$15,000–$40,000</option>
+          <option>More than $40,000</option>
+        </select>
+      </label>
+      <label>Timeline
+        <select name="timeline">
+          <option>Within a month</option>
+          <option>1–3 months</option>
+          <option>3–6 months</option>
+          <option>Just researching</option>
+        </select>
+      </label>
+    </div>
+  )}
+  {!compact && <label>Brands you are considering <span class="hint">(optional)</span><input name="brands" placeholder="e.g. La Marzocco, Nuova Simonelli, Rancilio" /></label>}
+  <label>Tell us about your project<textarea name="message" rows="5" required placeholder="Number of groups, grinders, water supply, opening date, anything else that helps."></textarea></label>
+  <label class="check"><input type="checkbox" name="consent" required value="yes" /> <span>I agree that my details may be shared with suitable manufacturers or distributors to answer my request, as described in the <a href="/privacy-policy/">privacy policy</a>.</span></label>
+  <div><button class="btn btn-brass" type="submit">Send my request</button></div>
+  <p class="small muted">We usually reply within two business days. We correspond in English, French and Arabic.</p>
+</form>

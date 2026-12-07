@@ -1,0 +1,28 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE } from '../config/site';
+---
+<Page title="Contact Us" description="Contact the Italian Coffee Machines team with questions, corrections or partnership proposals." path="/contact/" crumb="Contact" h1="Contact us" lede="Questions about a machine, a correction to suggest, or a partnership idea? We read every message.">
+  <p>For commercial equipment requests, the <a href="/commercial/request-a-quote/">quote form</a> gets you a faster, more complete answer.</p>
+  <form class="form" action="https://api.web3forms.com/submit" method="POST">
+    <input type="hidden" name="access_key" value={SITE.web3formsKey} />
+    <input type="hidden" name="subject" value="Contact form — italiancoffeemachines.com" />
+    <input type="hidden" name="redirect" value={`${SITE.url}/thank-you/`} />
+    <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" />
+    <div class="row">
+      <label>Your name<input name="name" required autocomplete="name" /></label>
+      <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+    </div>
+    <label>Topic
+      <select name="topic">
+        <option>Question about a machine</option>
+        <option>Correction or update</option>
+        <option>Partnership or advertising</option>
+        <option>Other</option>
+      </select>
+    </label>
+    <label>Message<textarea name="message" rows="6" required></textarea></label>
+    <div><button class="btn" type="submit">Send message</button></div>
+  </form>
+  <p class="small muted">Or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. We reply in English, French or Arabic.</p>
+</Page>

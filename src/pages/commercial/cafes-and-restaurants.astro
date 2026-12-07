@@ -1,0 +1,59 @@
+---
+import CommercialPage from '../../components/CommercialPage.astro';
+const blocks = [
+  {
+    h: 'Traditional machines: the café standard',
+    p: [
+      'Most cafés and restaurants use a traditional espresso machine: a large boiler, two or more group heads and powerful steam wands, operated by a barista. Italian manufacturers such as <a href="/brands/la-marzocco/">La Marzocco</a>, <a href="/brands/rancilio/">Rancilio</a>, <a href="/brands/nuova-simonelli/">Nuova Simonelli</a>, <a href="/brands/faema/">Faema</a> and <a href="/brands/gaggia/">Gaggia</a> have defined this category for decades.',
+      'Traditional machines give the most control over taste and are expected in specialty coffee. They need trained staff, a good grinder and regular cleaning during service.',
+    ],
+  },
+  {
+    h: 'How many groups?',
+    p: ['Each group head makes one or two espressos at a time. Size the machine for your busiest hour rather than your daily total:'],
+    list: [
+      '<strong>One group</strong> — kiosks, small restaurants and hotels where coffee is a side offer.',
+      '<strong>Two groups</strong> — the standard for most cafés and busy restaurants.',
+      '<strong>Three groups or more</strong> — high-volume cafés, several baristas working at once, or sites with strong morning peaks.',
+    ],
+  },
+  {
+    h: 'Boiler design and temperature stability',
+    p: [
+      'Heat-exchanger machines use one large boiler for steam and pass brewing water through it. They are robust and good value. Multi-boiler machines give each group its own boiler and temperature, which helps when you serve different coffees or want the most consistent extraction.',
+    ],
+  },
+  {
+    h: 'What else you will need',
+    list: [
+      'A commercial grinder for each coffee you serve (and one for decaf if you offer it).',
+      'Water treatment: a filter or softener protects the boiler and improves taste. Scale is the main cause of breakdowns.',
+      'Dedicated electrical supply, a mains water inlet and a drain. Check the requirements of the exact model before installation.',
+      'A knock box, tampers, milk pitchers and cleaning products.',
+    ],
+  },
+  {
+    h: 'Superautomatic machines for restaurants and hotels',
+    p: [
+      'If you do not employ baristas, a professional bean-to-cup machine makes espresso and milk drinks at the push of a button with consistent results. It suits breakfast buffets, hotel lounges and restaurants where coffee is not the main product.',
+    ],
+  },
+];
+const faq = [
+  { q: 'How long does a commercial espresso machine last?', a: 'A well-maintained traditional machine from a major Italian manufacturer can serve for many years. Water quality and regular servicing — gaskets, screens and descaling — make the biggest difference.' },
+  { q: 'Is a refurbished commercial machine a good idea?', a: 'It can be, if it comes from a reputable technician with a warranty and parts are available locally. Ask about the boiler, the heating elements and the service history.' },
+  { q: 'Which brand is best for a new café?', a: 'There is no single best brand. The right choice depends on your volume, your budget and above all on the service network in your area. A brand with local technicians and parts is usually worth more than a small difference in specifications.' },
+];
+---
+<CommercialPage
+  seoTitle="Commercial Espresso Machines for Cafés & Restaurants: Italian Brands Guide"
+  description="How to choose a commercial Italian espresso machine for a café, restaurant or hotel: number of groups, boiler design, grinders, water and installation. Free quote help."
+  path="/commercial/cafes-and-restaurants/"
+  crumb="Cafés and restaurants"
+  h1="Espresso machines for cafés, restaurants and hotels"
+  lede="The right commercial machine keeps the queue moving and the coffee consistent. Here is how to choose one, and how we can help you source it."
+  photo="coffeeShopPour"
+  blocks={blocks}
+  faq={faq}
+  source="cafes-restaurants"
+/>

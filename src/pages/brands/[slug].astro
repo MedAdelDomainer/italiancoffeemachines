@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { BRANDS, type Brand } from '../../data/brands';
+import { productsByBrand } from '../../data/products';
+import { SITE } from '../../config/site';
+
+export function getStaticPaths() {
+  return BRANDS.map((b) => ({ params: { slug: b.slug }, props: { b } }));
+}
+const { b } = Astro.props as { b: Brand };
+const items = productsByBrand(b.slug);
+const others = BRANDS.filter((x) => x.slug !== b.slug);
+const orgLd = { '@type': 'Brand', name: b.name, url: b.website, description: b.summary };
+const pageLd = { '@type': 'AboutPage', name: `${b.name} espresso machines`, url: `${SITE.url}/brands/${b.slug}/`, about: orgLd };
+---
+<Base
+  title={`${b.name} Espresso Machines: History & Best-Known Models`}
+  description={`${b.name} (${b.origin}, since ${b.founded}): ${b.summary} History, what the brand is known for, and the ${b.name} machines we cover.`}
+  breadcrumbs={[{ name: 'Brands', href: '/brands/' }, { name: b.name, href: `/brands/${b.slug}/` }]}
+  jsonld={[pageLd]}
+>
+  <section>
+    <div class="wrap head">
+      <div>
+        <h1>{b.name}</h1>
+        <p class="lede">{b.summary}</p>
+      </div>
+      <dl class="card">
+        <div><dt>Origin</dt><dd>{b.origin}</dd></div>
+        <div><dt>Founded</dt><dd>{b.founded}</dd></div>
+        <div><dt>Makes machines for</dt><dd>{b.segments.filter((s) => s !== 'coffee').map((s) => (s === 'home' ? 'Home' : 'Business')).join(' and ') || 'Coffee and capsule systems'}</dd></div>
+        <div><dt>Official site</dt><dd><a href={b.website} rel="noopener" target="_blank">{b.website.replace('https://', '')}</a></dd></div>
+      </dl>
+    </div>
+  </section>
+  <section>
+    <div class="wrap story">
+      <div class="prose">
+        <h2>The story</h2>
+        {b.story.map((p) => <p>{p}</p>)}
+      </div>
+      <div>
+        <h2 class="kf">Known for</h2>
+        <ul class="kf-list">{b.knownFor.map((k) => <li>{k}</li>)}</ul>
+        {b.segments.includes('commercial') && (
+          <p class="small">Looking for {b.name} machines for a café or restaurant? <a href="/commercial/request-a-quote/">Request a commercial quote</a>.</p>
+        )}
+      </div>
+    </div>
+  </section>
+  {items.length > 0 && (
+    <section>
+      <div class="wrap">
+        <h2>{b.name} machines we cover</h2>
+        <div class="grid grid-3">{items.map((p) => <ProductCard product={p} />)}</div>
+      </div>
+    </section>
+  )}
+  <section>
+    <div class="wrap">
+      <h2>More Italian brands</h2>
+      <p class="others">{others.map((o, i) => <><a href={`/brands/${o.slug}/`}>{o.name}</a>{i < others.length - 1 ? ', ' : ''}</>)}</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .head { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center; }
+  .head h1 { font-size: var(--step-5); }
+  .card { background: var(--white); border: 1px solid var(--line); border-top: 4px solid var(--brass); border-radius: var(--radius); padding: 1.4rem 1.6rem; display: grid; gap: 0.8rem; margin: 0; }
+  .card dt { font-size: var(--step--1); color: var(--ink-soft); }
+  .card dd { margin: 0; font-weight: 600; }
+  .story { display: grid; grid-template-columns: 1.6fr 1fr; gap: 3rem; }
+  .story .prose h2, .kf { font-size: var(--step-2); margin-top: 0; }
+  .kf-list { padding-left: 1.2rem; }
+  .others { font-family: var(--serif); font-size: var(--step-1); line-height: 1.7; max-width: var(--measure); }
+  @media (max-width: 900px) { .head, .story { grid-template-columns: 1fr; } }
+</style>

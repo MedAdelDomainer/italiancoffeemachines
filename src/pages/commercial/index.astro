@@ -1,0 +1,123 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Faq from '../../components/Faq.astro';
+import { BRANDS } from '../../data/brands';
+
+const proBrands = BRANDS.filter((b) => b.segments.includes('commercial'));
+const segments = [
+  { href: '/commercial/cafes-and-restaurants/', title: 'Cafés, restaurants and hotels', text: 'Traditional multi-group machines and grinders for service where speed and consistency matter.', photo: 'coffeeShopPour' as const },
+  { href: '/commercial/offices/', title: 'Offices and workplaces', text: 'Bean-to-cup and capsule solutions that anyone can use, with service contracts that keep them running.', photo: 'counterMachine' as const },
+  { href: '/commercial/sourcing-from-italy/', title: 'Importers and distributors', text: 'Buying Italian machines in volume for the Middle East, North Africa and beyond.', photo: 'baristaFront' as const },
+];
+const faq = [
+  { q: 'How many groups does my café need?', a: 'As a rough guide, a two-group machine covers most cafés serving up to a few hundred drinks a day; very busy sites and high-volume periods call for three groups or more. Peak-hour demand matters more than the daily total — our commercial buying guide explains how to size it.' },
+  { q: 'Should I buy, lease or rent a commercial espresso machine?', a: 'Buying costs most up front but is cheapest over the life of the machine. Leasing spreads the cost and can include service. Many coffee roasters also supply machines on loan in exchange for buying their coffee — convenient, but it ties you to one supplier.' },
+  { q: 'Can you help me buy directly from Italy?', a: 'Yes. For importers, distributors and multi-site operators we can help identify suitable Italian manufacturers and introduce you to their export teams. Use the quote form and tell us your country and expected volumes.' },
+];
+const ld = { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<Base
+  title="Commercial Italian Espresso Machines for Cafés, Restaurants & Offices"
+  description="Choose and source commercial Italian espresso machines from La Marzocco, Rancilio, Nuova Simonelli, Faema, Gaggia, Rocket and more — for cafés, restaurants, hotels, offices and importers. Request a free quote."
+  breadcrumbs={[{ name: 'Commercial', href: '/commercial/' }]}
+  jsonld={[ld]}
+>
+  <section class="chero">
+    <div class="wrap chero-grid">
+      <div>
+        <h1>Italian espresso machines for your business</h1>
+        <p class="lede">A commercial machine is the heart of a coffee business. We help cafés, restaurants, offices and importers choose the right Italian equipment and reach the people who make it.</p>
+        <p><a class="btn btn-brass" href="/commercial/request-a-quote/">Request a free quote</a> <a class="btn btn-quiet" href="/guides/commercial-espresso-machine-buying-guide/">Read the buying guide</a></p>
+      </div>
+      <Photo name="baristaMachine" width={640} height={520} eager sizes="(max-width: 900px) 100vw, 42vw" />
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Who we help</h2>
+      <div class="segs">
+        {segments.map((s) => (
+          <a href={s.href} class="seg">
+            <Photo name={s.photo} width={560} height={360} sizes="(max-width: 900px) 100vw, 33vw" />
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap how">
+      <div>
+        <h2>How a quote request works</h2>
+        <p class="muted">No cost and no obligation. You stay in control of who you speak to.</p>
+      </div>
+      <ol class="steps">
+        <li><strong>Tell us about your project.</strong> Type of business, volume, budget and timing — two minutes on the form.</li>
+        <li><strong>We prepare a shortlist.</strong> Machines and grinders that fit your volume, space, power supply and budget.</li>
+        <li><strong>We connect you.</strong> With the manufacturer's export team or an authorised distributor near you, so installation and service are covered.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Italian commercial brands we cover</h2>
+      <ul class="pro-brands">
+        {proBrands.map((b) => (
+          <li><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong><span>{b.origin}, since {b.founded}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap check">
+      <h2>Before you buy: the five checks that matter most</h2>
+      <div class="grid grid-2">
+        <div><h3>Peak volume</h3><p>Size the machine for your busiest hour, not your daily average. That decides the number of groups and the boiler size.</p></div>
+        <div><h3>Power and water</h3><p>Most multi-group machines need a dedicated electrical circuit, a mains water connection, a drain and a water filter or softener.</p></div>
+        <div><h3>Local service</h3><p>A machine is only as good as the technician who can fix it. Confirm parts and service in your country before choosing a brand.</p></div>
+        <div><h3>The grinder</h3><p>Budget for at least one commercial grinder per blend. It affects taste and speed as much as the machine itself.</p></div>
+      </div>
+      <p class="small muted">The fifth? Staff training. Ask what the supplier provides at installation.</p>
+    </div>
+  </section>
+
+  <div class="wrap"><Faq items={faq} /></div>
+
+  <section>
+    <div class="wrap partner">
+      <div>
+        <h2>Are you a manufacturer or distributor?</h2>
+        <p>We work with Italian manufacturers, exporters and distributors who want to reach café owners and importers. Advertising, lead partnerships and introductions in new markets.</p>
+      </div>
+      <a class="btn" href="/partners/">Partner with us</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .chero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; }
+  .chero h1 { font-size: var(--step-5); line-height: 1.05; }
+  .chero .btn { margin: 0.3rem 0.4rem 0.3rem 0; }
+  .segs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .seg { color: inherit; text-decoration: none; }
+  .seg h3 { font-family: var(--serif); font-weight: 500; font-size: 1.45rem; margin: 1rem 0 0.4rem; }
+  .seg:hover h3 { color: var(--green); text-decoration: underline; text-decoration-thickness: 1px; }
+  .seg p { color: var(--ink-soft); }
+  .how { display: grid; grid-template-columns: 1fr 1.6fr; gap: 3rem; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 2.5rem; }
+  .steps { margin: 0; padding-left: 1.4rem; display: grid; gap: 1rem; }
+  .steps li::marker { font-family: var(--serif); color: var(--brass); font-size: 1.3rem; }
+  .pro-brands { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.8rem; }
+  .pro-brands a { display: block; padding: 1rem 1.2rem; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--ink); }
+  .pro-brands a:hover { border-color: var(--green); }
+  .pro-brands strong { display: block; font-family: var(--serif); font-weight: 500; font-size: 1.35rem; }
+  .pro-brands span { color: var(--ink-soft); font-size: var(--step--1); }
+  .check h3 { color: var(--green); }
+  .partner { display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; border-top: 2px solid var(--brass); padding-top: 2rem; }
+  .partner p { max-width: 62ch; margin: 0; color: var(--ink-soft); }
+  @media (max-width: 900px) { .chero-grid, .segs, .how { grid-template-columns: 1fr; } .how { padding: 1.6rem; } }
+</style>

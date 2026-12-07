@@ -1,0 +1,179 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import ProductCard from '../components/ProductCard.astro';
+import GuideCard from '../components/GuideCard.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { PRODUCTS } from '../data/products';
+import { BRANDS } from '../data/brands';
+import { SITE } from '../config/site';
+import { getCollection } from 'astro:content';
+import type { PhotoKey } from '../data/photos';
+
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+const featured = ['gaggia-classic-evo-pro', 'rocket-appartamento', 'delonghi-magnifica-evo', 'lelit-bianca', 'la-pavoni-europiccola', 'bialetti-moka-express']
+  .map((s) => PRODUCTS.find((p) => p.slug === s)!)
+  .filter(Boolean);
+
+const paths = [
+  { href: '/home-espresso-machines/semi-automatic/', title: 'Espresso, made by hand', text: 'Grind, tamp and pull your own shots.' },
+  { href: '/home-espresso-machines/prosumer/', title: 'Cappuccinos every morning', text: 'Brew and steam at the same time.' },
+  { href: '/home-espresso-machines/super-automatic/', title: 'One button, no fuss', text: 'Fresh beans in, coffee out.' },
+  { href: '/home-espresso-machines/manual-lever/', title: 'A slow ritual', text: 'Lever machines, no pump at all.' },
+  { href: '/home-espresso-machines/stovetop-moka/', title: 'The Italian home way', text: 'A moka pot on the stove.' },
+];
+
+const faq = [
+  { q: 'What is the best Italian espresso machine for beginners?', a: 'For most beginners, a single-boiler machine with a standard 58 mm portafilter, such as the Gaggia Classic Evo Pro, is the best place to start: it teaches real espresso technique and accepts café-standard accessories. If you want no learning curve at all, a bean-to-cup machine such as the De’Longhi Magnifica Evo is the simpler choice.' },
+  { q: 'Are Italian espresso machines really made in Italy?', a: 'Many are. Brands such as Rocket Espresso, Lelit, La Marzocco, Rancilio and La Pavoni build their machines in Italy. Some mass-market lines from Italian brands are designed in Italy but produced elsewhere; we state where each machine is made whenever the information is available.' },
+  { q: 'Do I need a separate grinder?', a: 'For semi-automatic, prosumer and lever machines, yes — a good burr grinder matters as much as the machine itself. Bean-to-cup machines and some models like the De’Longhi La Specialista Arte have one built in.' },
+];
+
+const collectionPage = {
+  '@type': 'CollectionPage',
+  name: 'Italian Coffee Machines',
+  url: SITE.url,
+  description: SITE.tagline,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: featured.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/machines/${p.slug}/`, name: p.name })),
+  },
+};
+const faqLd = { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<Base
+  title="Italian Coffee Machines — Guides to Italian Espresso Machines for Home & Business"
+  description="Independent guides to Italian espresso machines: compare Gaggia, Rancilio, Rocket, Lelit, La Marzocco, De’Longhi and more, find the right machine for your home, or source commercial machines from Italy."
+  jsonld={[collectionPage, faqLd]}
+>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1>Find the Italian coffee machine that suits the way you drink coffee.</h1>
+        <p class="lede">Clear, independent guides to espresso machines from Milan, Florence, Brescia and Treviso — for your kitchen, your café or your office.</p>
+        <p class="hero-q">How do you like your coffee?</p>
+        <ul class="paths">
+          {paths.map((p) => (
+            <li><a href={p.href}><strong>{p.title}</strong><span>{p.text}</span></a></li>
+          ))}
+        </ul>
+        <p class="small muted">Not sure? <a href="/tools/machine-finder/">Answer five questions</a> and we will suggest a shortlist.</p>
+      </div>
+      <div class="hero-photo">
+        <Photo name="heroPortafilter" width={720} height={900} eager sizes="(max-width: 900px) 100vw, 46vw" />
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="head-row">
+        <h2>Machines worth a closer look</h2>
+        <a href="/home-espresso-machines/">All home machines</a>
+      </div>
+      <div class="grid grid-3">
+        {featured.map((p) => <ProductCard product={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap doors">
+      <a class="door" href="/home-espresso-machines/">
+        <Photo name="counterMachine" width={640} height={420} sizes="(max-width: 900px) 100vw, 33vw" />
+        <h2>For your home</h2>
+        <p>From compact pump machines to dual-boiler prosumer models, with the trade-offs explained plainly.</p>
+      </a>
+      <a class="door" href="/commercial/">
+        <Photo name="baristaMachine" width={640} height={420} sizes="(max-width: 900px) 100vw, 33vw" />
+        <h2>For your business</h2>
+        <p>Machines for cafés, restaurants, hotels and offices — and help sourcing them directly from Italian manufacturers.</p>
+      </a>
+      <a class="door" href="/guides/">
+        <Photo name="cappuccino" width={640} height={420} sizes="(max-width: 900px) 100vw, 33vw" />
+        <h2>Guides</h2>
+        <p>Machine types, brands, maintenance and the Italian way of making and drinking coffee.</p>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap brands-band">
+      <h2>The Italian names behind espresso</h2>
+      <p class="measure muted">A century of Italian engineering, from Bezzera's 1901 patent to today's dual-boiler machines. Explore each brand's story and models.</p>
+      <ul class="brand-list">
+        {BRANDS.map((b) => <li><a href={`/brands/${b.slug}/`}>{b.name}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="head-row">
+        <h2>Start with the guides</h2>
+        <a href="/guides/">All guides</a>
+      </div>
+      <div class="grid grid-3">
+        {guides.map((g) => <GuideCard slug={g.id} title={g.data.title} description={g.data.description} photo={g.data.photo as PhotoKey} />)}
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap trust">
+      <div>
+        <h2>How we work</h2>
+        <p>We research every machine from manufacturer specifications, owner manuals, retailer documentation and long-term owner feedback, and we say plainly what a machine does well and where it falls short. We never invent test results or reviews.</p>
+        <p>When you buy through some of our links we may earn a commission. It never changes what we recommend. <a href="/editorial-policy/">Read our editorial policy</a>.</p>
+      </div>
+      <div class="faq-wrap">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><p>{f.a}</p></details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap"><Newsletter source="home" /></div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-top: 3rem; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3.5rem; align-items: center; }
+  .hero h1 { font-size: var(--step-5); line-height: 1.04; letter-spacing: -0.015em; margin-bottom: 1.2rem; }
+  .hero-q { font-family: var(--serif); font-style: italic; font-size: var(--step-2); margin: 2rem 0 0.8rem; color: var(--green); }
+  .paths { list-style: none; padding: 0; margin: 0 0 1.2rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.6rem; }
+  .paths a { display: block; padding: 0.85rem 1rem; background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--ink); height: 100%; }
+  .paths a:hover { border-color: var(--green); background: var(--green-wash); }
+  .paths strong { display: block; font-weight: 650; }
+  .paths span { display: block; color: var(--ink-soft); font-size: var(--step--1); }
+  .hero-photo :global(.photo) { border-radius: 200px 200px var(--radius) var(--radius); }
+
+  .head-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .head-row h2 { margin: 0; }
+  .head-row a { font-weight: 600; }
+
+  .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .door { color: inherit; text-decoration: none; }
+  .door h2 { font-size: var(--step-2); margin: 1rem 0 0.4rem; }
+  .door:hover h2 { color: var(--green); text-decoration: underline; text-decoration-thickness: 1px; }
+  .door p { color: var(--ink-soft); }
+
+  .brands-band { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 3rem; }
+  .brand-list { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; }
+  .brand-list a { font-family: var(--serif); font-size: var(--step-2); color: var(--ink); text-decoration: none; }
+  .brand-list a:hover { color: var(--green); text-decoration: underline; text-decoration-thickness: 1px; }
+
+  .trust { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .faq-wrap details { border-bottom: 1px solid var(--line); padding: 1rem 0; }
+  .faq-wrap summary { cursor: pointer; font-weight: 650; }
+  .faq-wrap p { margin: 0.6rem 0 0; color: var(--ink-soft); }
+
+  @media (max-width: 900px) {
+    .hero-grid, .trust, .doors { grid-template-columns: 1fr; }
+    .hero-photo { max-width: 620px; }
+    .hero-photo :global(.photo) { aspect-ratio: 16 / 9 !important; border-radius: var(--radius); }
+  }
+</style>

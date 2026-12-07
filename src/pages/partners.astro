@@ -1,0 +1,18 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE } from '../config/site';
+---
+<Page title="Partner With Us: Manufacturers, Distributors & Retailers" description="Partnership opportunities for Italian espresso machine manufacturers, exporters, distributors and retailers: qualified leads, introductions in new markets, affiliate programs and advertising." path="/partners/" crumb="Partner with us" h1="Partner with us" lede="We connect Italian espresso equipment makers and sellers with home buyers, coffee businesses and importers who are actively choosing a machine.">
+  <h2>For manufacturers and exporters</h2>
+  <ul>
+    <li><strong>Qualified commercial leads</strong> — cafés, hotels, offices and multi-site operators who request quotes through our forms.</li>
+    <li><strong>New markets</strong> — introductions to importers and distributors, with a focus on North Africa, the Middle East and Africa.</li>
+    <li><strong>Brand content</strong> — accurate brand and product profiles; we welcome technical documentation and corrections.</li>
+  </ul>
+  <h2>For retailers and affiliate programs</h2>
+  <p>If you sell Italian espresso machines, grinders, coffee or accessories online and run an affiliate program, we would like to hear from you. We link to retailers that offer good service, clear pricing and reliable delivery.</p>
+  <h2>Advertising and sponsorship</h2>
+  <p>Sponsored placements are always clearly labelled and never affect our editorial assessments. See our <a href="/editorial-policy/">editorial policy</a>.</p>
+  <h2>Get in touch</h2>
+  <p>Email <a href={`mailto:${SITE.email}?subject=Partnership`}>{SITE.email}</a> or use the <a href="/contact/">contact form</a> and choose “Partnership or advertising”.</p>
+</Page>

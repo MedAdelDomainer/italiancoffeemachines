@@ -1,0 +1,19 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE } from '../config/site';
+---
+<Page title="About Italian Coffee Machines" description="Who we are and why we built an independent guide to Italian espresso machines for homes and businesses." path="/about/" crumb="About" h1="About us" lede="Italian Coffee Machines is an independent guide to the espresso machines designed and built in Italy — for people choosing one for their kitchen, and for businesses equipping a café, a restaurant or an office.">
+  <h2>Why this site exists</h2>
+  <p>Choosing an espresso machine is confusing. Boilers, group heads, pumps and pressure figures are explained everywhere, but rarely in plain language, and rarely with the Italian makers who invented the category at the centre. We set out to fix that: clear guides, honest trade-offs, and a focus on the machines from Milan, Florence, Brescia, Treviso and beyond.</p>
+  <h2>What we do</h2>
+  <ul>
+    <li><a href="/guides/">Guides</a> that explain how machines work and how to choose one.</li>
+    <li><a href="/home-espresso-machines/">Machine overviews</a> with strengths, limitations and the type of buyer each one suits.</li>
+    <li><a href="/brands/">Brand profiles</a> covering the history of the Italian espresso industry.</li>
+    <li>A <a href="/commercial/">commercial section</a> that helps businesses and importers source Italian equipment.</li>
+  </ul>
+  <h2>How we are funded</h2>
+  <p>We earn money through affiliate commissions when readers buy through some of our links, through partnerships with manufacturers and distributors on the commercial side, and possibly through clearly labelled advertising. None of these change what we write. See our <a href="/affiliate-disclosure/">affiliate disclosure</a> and <a href="/editorial-policy/">editorial policy</a>.</p>
+  <h2>Contact</h2>
+  <p>Questions, corrections or partnership ideas: write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or use our <a href="/contact/">contact form</a>. We correspond in English, French and Arabic.</p>
+</Page>

@@ -1,0 +1,47 @@
+---
+import CommercialPage from '../../components/CommercialPage.astro';
+const blocks = [
+  {
+    h: 'What offices need from a coffee machine',
+    p: [
+      'In a workplace, nobody wants to learn barista skills. The machine has to be easy for everyone, reliable all day and simple to keep clean. That is why most offices choose professional bean-to-cup machines or capsule systems rather than traditional espresso machines.',
+    ],
+  },
+  {
+    h: 'Bean-to-cup machines',
+    p: [
+      'Professional super-automatic machines grind fresh beans for every cup and offer a menu of espresso, coffee and milk drinks. They suit teams that care about taste and drink a lot of coffee. Choose a model sized for your daily volume, with a milk system that cleans itself automatically.',
+    ],
+  },
+  {
+    h: 'Capsule systems',
+    p: [
+      'Capsule machines from Italian roasters such as <a href="/brands/lavazza/">Lavazza</a> and <a href="/brands/illy/">illy</a> are simple, tidy and consistent. The cost per cup is higher than beans, but there is almost no cleaning or waste of opened coffee. Lavazza works with offices through its professional division.',
+    ],
+  },
+  {
+    h: 'Buy, lease or service contract?',
+    list: [
+      '<strong>Buy</strong> — lowest cost over time if you handle maintenance and supplies yourself.',
+      '<strong>Lease</strong> — fixed monthly cost, often including servicing and replacement.',
+      '<strong>Coffee-supply agreement</strong> — some suppliers provide the machine when you commit to buying their coffee. Convenient, but compare the total cost per cup.',
+    ],
+  },
+];
+const faq = [
+  { q: 'How many people can one office coffee machine serve?', a: 'It depends on the model. Small bean-to-cup machines suit a handful of colleagues; professional models are designed for dozens or hundreds of drinks a day. Tell us your headcount and we will suggest the right size.' },
+  { q: 'Bean-to-cup or capsules for an office?', a: 'Bean-to-cup gives fresher taste and a lower cost per cup at higher volumes. Capsules are simpler and cleaner, and often better for small teams or meeting rooms.' },
+];
+---
+<CommercialPage
+  seoTitle="Office Coffee Machines: Italian Bean-to-Cup & Capsule Solutions"
+  description="Choose an Italian office coffee machine: professional bean-to-cup vs capsule systems, sizing for your team, and buying vs leasing. Free quote help for workplaces."
+  path="/commercial/offices/"
+  crumb="Offices"
+  h1="Coffee machines for offices and workplaces"
+  lede="Good coffee at work, without anyone having to become a barista. Compare bean-to-cup and capsule solutions from Italian brands."
+  photo="counterMachine"
+  blocks={blocks}
+  faq={faq}
+  source="offices"
+/>

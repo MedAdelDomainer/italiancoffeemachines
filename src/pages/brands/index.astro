@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import { BRANDS } from '../../data/brands';
+import { productsByBrand } from '../../data/products';
+
+const groups = [
+  { key: 'home', title: 'Home espresso machine brands' },
+  { key: 'commercial', title: 'Commercial specialists' },
+  { key: 'coffee', title: 'Roasters with their own machines' },
+] as const;
+const seen = new Set<string>();
+const grouped = groups.map((g) => {
+  const list = BRANDS.filter((b) => {
+    if (seen.has(b.slug)) return false;
+    const primary = g.key === 'home' ? b.segments.includes('home') && !b.segments.includes('coffee') : g.key === 'commercial' ? b.segments[0] === 'commercial' : b.segments.includes('coffee');
+    if (primary) seen.add(b.slug);
+    return primary;
+  });
+  return { ...g, list };
+});
+---
+<Base
+  title="Italian Espresso Machine Brands: History, Origins & Best-Known Models"
+  description="A guide to Italian espresso machine brands — De’Longhi, Gaggia, Rancilio, Lelit, Rocket, La Marzocco, La Pavoni, Bezzera, Faema, Nuova Simonelli, Bialetti, Lavazza and illy."
+  breadcrumbs={[{ name: 'Brands', href: '/brands/' }]}
+>
+  <section>
+    <div class="wrap">
+      <h1>Italian espresso machine brands</h1>
+      <p class="lede measure">Espresso was invented in Italy, and many of the companies that shaped it still build machines there today. Here is who they are, where they come from and what they are known for.</p>
+    </div>
+  </section>
+  {grouped.map((g) => (
+    <section>
+      <div class="wrap">
+        <h2>{g.title}</h2>
+        <div class="blist">
+          {g.list.map((b) => (
+            <a class="brow" href={`/brands/${b.slug}/`}>
+              <span class="bname">{b.name}</span>
+              <span class="bmeta">{b.origin}, since {b.founded}</span>
+              <span class="bsum">{b.summary}</span>
+              <span class="bcount">{productsByBrand(b.slug).length ? `${productsByBrand(b.slug).length} machine${productsByBrand(b.slug).length > 1 ? 's' : ''} covered` : 'Brand profile'}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>
+<style>
+  .blist { border-top: 1px solid var(--line); }
+  .brow { display: grid; grid-template-columns: 14rem 1fr 10rem; grid-template-areas: 'name sum count' 'meta sum count'; gap: 0.2rem 2rem; padding: 1.3rem 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .brow:hover .bname { color: var(--green); text-decoration: underline; text-decoration-thickness: 1px; }
+  .bname { grid-area: name; font-family: var(--serif); font-size: var(--step-2); line-height: 1.1; }
+  .bmeta { grid-area: meta; font-size: var(--step--1); color: var(--ink-soft); }
+  .bsum { grid-area: sum; color: var(--ink-soft); align-self: center; }
+  .bcount { grid-area: count; font-size: var(--step--1); color: var(--ink-soft); align-self: center; text-align: right; }
+  @media (max-width: 760px) {
+    .brow { grid-template-columns: 1fr; grid-template-areas: 'name' 'meta' 'sum' 'count'; }
+    .bcount { text-align: left; }
+  }
+</style>
